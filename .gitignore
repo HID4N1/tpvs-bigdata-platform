@@ -1,0 +1,12 @@
+.env
+*.env
+data/seed_historical/*
+!data/seed_historical/.gitkeep
+!data/seed_historical/sample_*.csv
+__pycache__/
+*.pyc
+postgres_data/
+kafka_data/
+delta_lake/
+mlruns/
+.DS_Store

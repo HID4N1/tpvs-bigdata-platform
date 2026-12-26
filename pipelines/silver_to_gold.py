@@ -10,10 +10,14 @@ def build_spark() -> SparkSession:
     builder = (
         SparkSession.builder
         .appName("TPVS-Silver-To-Gold")
-        .master("local[*]")
+        .master("local[2]")
+        .config("spark.driver.host", "127.0.0.1")
+        .config("spark.driver.bindAddress", "127.0.0.1")
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
         .config("spark.sql.session.timeZone", "UTC")
+        .config("spark.hadoop.fs.file.impl", "org.apache.hadoop.fs.RawLocalFileSystem")
+        .config("spark.sql.shuffle.partitions", "2")
     )
     return configure_spark_with_delta_pip(builder).getOrCreate()
 

@@ -290,6 +290,16 @@ The 59 FFS with RATP events belong to only 10 payments; one payment covers 50 FF
 
 Filter `ffs` with `status <> 'deleted'` for business metrics; deleted rows are kept in the file.
 
+## Silver data quality validation
+
+Run the Great Expectations suites against the Silver Delta tables after building Silver:
+
+```powershell
+uv run python pipelines/validate_silver.py
+```
+
+The command exits non-zero when a required expectation fails. It validates non-null and unique keys, required columns, unique transaction/FFS link pairs, non-negative totals on non-deleted FFS, and ordered service timestamps on rows not flagged with `dq_invalid_duration`. Deleted FFS may have a null `grand_total`, and known invalid durations remain visible through the Silver quality flag rather than failing the clean-row check.
+
 ## Sensitive data
 
 - **Free text:** `transactions.notes`, `rejection_reason`, `admin_confirmation_reason` and `manual_override_reason`. Some notes name individuals or mention salary and medical expenses.

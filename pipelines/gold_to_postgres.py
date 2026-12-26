@@ -1,5 +1,8 @@
 import os
+from contextlib import closing
 from pathlib import Path
+
+import psycopg2
 from pyspark.sql import SparkSession
 from delta import configure_spark_with_delta_pip
 
@@ -24,10 +27,14 @@ def build_spark() -> SparkSession:
     builder = (
         SparkSession.builder
         .appName("TPVS-Gold-To-Postgres")
-        .master("local[*]")
+        .master("local[2]")
+        .config("spark.driver.host", "127.0.0.1")
+        .config("spark.driver.bindAddress", "127.0.0.1")
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
         .config("spark.sql.session.timeZone", "UTC")
+        .config("spark.hadoop.fs.file.impl", "org.apache.hadoop.fs.RawLocalFileSystem")
+        .config("spark.sql.shuffle.partitions", "2")
     )
     return configure_spark_with_delta_pip(
         builder,
@@ -35,7 +42,23 @@ def build_spark() -> SparkSession:
     ).getOrCreate()
 
 
+def ensure_gold_schema() -> None:
+    with closing(
+        psycopg2.connect(
+            host=PG_HOST,
+            port=PG_PORT,
+            dbname=PG_DB,
+            user=PG_USER,
+            password=PG_PASSWORD,
+        )
+    ) as connection:
+        with connection:
+            with connection.cursor() as cursor:
+                cursor.execute("CREATE SCHEMA IF NOT EXISTS gold")
+
+
 def main():
+    ensure_gold_schema()
     spark = build_spark()
 
     props = {

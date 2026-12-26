@@ -1,0 +1,18 @@
+apiVersion: 1
+
+datasources:
+  - name: TPVS PostgreSQL
+    uid: tpvs-postgres
+    type: postgres
+    access: proxy
+    url: postgres-tpvs-replica:5432
+    user: tpvs_user
+    database: tpvs_replica
+    isDefault: true
+    editable: false
+    secureJsonData:
+      password: $TPVS_DB_PASSWORD
+    jsonData:
+      sslmode: disable
+      postgresVersion: 1500
+      timescaledb: false

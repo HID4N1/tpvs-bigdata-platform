@@ -3,6 +3,9 @@
 data/seed_historical/*
 !data/seed_historical/.gitkeep
 !data/seed_historical/sample_*.csv
+data/lakehouse/
+visualization/node_modules/
+visualization/dist/
 __pycache__/
 *.pyc
 postgres_data/

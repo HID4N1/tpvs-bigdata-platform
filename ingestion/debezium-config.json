@@ -1,0 +1,17 @@
+{
+  "name": "tpvs-postgres-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "database.hostname": "postgres-tpvs-replica",
+    "database.port": "5432",
+    "database.user": "tpvs_user",
+    "database.password": "tpvs_password",
+    "database.dbname": "tpvs_replica",
+    "topic.prefix": "tpvs",
+    "plugin.name": "pgoutput",
+    "table.include.list": "public.machines,public.missions,public.ffs,public.transactions,public.transaction_ffs_links,public.mission_events",
+    "publication.autocreate.mode": "filtered",
+    "slot.name": "tpvs_debezium_slot",
+    "snapshot.mode": "initial"
+  }
+}

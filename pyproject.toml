@@ -1,0 +1,18 @@
+[project]
+name = "tpvs-bigdata-platform"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "HID4N1", email = "uchihadiaa123@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "psycopg2-binary>=2.9.13",
+]
+
+[project.scripts]
+tpvs-bigdata-platform = "tpvs_bigdata_platform:main"
+
+[build-system]
+requires = ["uv_build>=0.12.24,<0.13.0"]
+build-backend = "uv_build"

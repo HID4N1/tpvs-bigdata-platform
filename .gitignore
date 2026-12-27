@@ -13,3 +13,5 @@ kafka_data/
 delta_lake/
 mlruns/
 .DS_Store
+AUDIT_REPORT.md
+DEMO/_scripts/

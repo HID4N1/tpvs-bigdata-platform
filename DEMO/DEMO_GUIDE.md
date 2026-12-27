@@ -42,7 +42,7 @@ Captures réalisées le 27/12/2026 entre 00:27 et 00:35 (UTC), à partir d'exéc
 
 ### 05. Chargement de Silver (`05_bronze_to_silver_run.png`)
 
-- **Commandes :** `uv run pipelines/bronze_to_silver.py`, puis `verify_lakehouse.py rgpd`
+- **Commande :** `uv run pipelines/bronze_to_silver.py`, puis une vérification des colonnes retirées
 - **Résultat :** 5 tables Delta. FFS signalés : 29 durées invalides, 29 dates anormales, 278 supprimés. 5 colonnes de texte libre retirées.
 - **À dire :** « Nous signalons les anomalies au lieu de les effacer, et le texte libre sensible n'entre pas dans Silver. »
 - **Si on vous interroge :** malgré son nom, ce script lit les CSV et non une table Bronze.
@@ -56,7 +56,7 @@ Captures réalisées le 27/12/2026 entre 00:27 et 00:35 (UTC), à partir d'exéc
 
 ### 07. Construction de Gold (`07_silver_to_gold_run.png`)
 
-- **Commandes :** `uv run pipelines/silver_to_gold.py`, puis `verify_lakehouse.py links`
+- **Commande :** `uv run pipelines/silver_to_gold.py`, puis une vérification du double comptage
 - **Résultat :** `ffs_settlement` 2 101 lignes, `daily_zone_kpis` 927, `machine_health` 19. Le total Gold est égal à la référence : 13 475 972 MAD.
 - **À dire :** « 48 FFS sont réglés en plusieurs fois ; une jointure naïve aurait gonflé le total de 339 063 MAD. »
 
@@ -75,7 +75,7 @@ Captures réalisées le 27/12/2026 entre 00:27 et 00:35 (UTC), à partir d'exéc
 
 ### 10. Grafana (`10_grafana_dashboard.png`)
 
-- **URL :** `http://localhost:3001/d/tpvs-operations` (3000 par défaut)
+- **URL :** `http://localhost:3000/d/tpvs-operations`
 - **Résultat :** revenus par zone sur 90 jours, 127 anomalies sur 2 101 FFS, santé des machines. `013L2DEP01` est en tête avec 2 500 575 MAD.
 - **À dire :** « Le tableau de bord est créé automatiquement au démarrage à partir de fichiers versionnés. »
 - **Défauts visibles :** l'anneau « FFS settlement status » n'affiche qu'une part au lieu de trois, et l'unité s'écrit « currencyMAD ». Pour les règlements, montrez la capture 11.
@@ -92,12 +92,12 @@ Captures réalisées le 27/12/2026 entre 00:27 et 00:35 (UTC), à partir d'exéc
 
 Prérequis : Docker, `uv`, Java 17 ou plus, Node.js. Les données et le connecteur sont déjà présents sur cette machine. **N'exécutez pas `docker compose down`** : utilisez `stop`, sinon les topics Kafka et le connecteur risquent d'être perdus.
 
+Les ports 3000 (Grafana), 8000 (API) et 5173 (React) doivent être libres : fermez d'abord les autres projets qui les utilisent.
+
 ```bash
 # 1. Infrastructure
 docker compose up -d
 docker compose --profile bi up -d grafana
-#    Si le port 3000 est occupé, remplacez la ligne précédente par :
-#    docker compose -f docker-compose.yml -f DEMO/_scripts/grafana-port-3001.override.yml --profile bi up -d grafana
 
 # 2. Flux en direct (autre terminal, Ctrl+C pour arrêter)
 uv run python data/simulator.py
@@ -105,9 +105,10 @@ uv run python data/simulator.py
 # 3. Chaîne batch complète
 uv run python pipelines/run_pipeline.py
 
-# 4. API et application React (API sur le port 8001)
+# 4. API, puis application React (deux terminaux)
+uv run python visualization_api.py
 npm --prefix visualization ci      # première fois seulement
-DEMO/_scripts/serve_react_demo.sh
+npm --prefix visualization run dev
 
 # 5. Arrêt
 docker compose --profile bi stop
@@ -122,4 +123,3 @@ Prévoyez plusieurs minutes pour l'étape 3 (environ 7 minutes pendant les captu
 - Pour gagner du temps, les étapes 06 et 07 ont été lancées en parallèle. `run_pipeline.py` les enchaîne dans l'ordre.
 - Le simulateur a ajouté 71 FFS fictifs à PostgreSQL. Les chiffres de Gold n'en dépendent pas.
 - Aucun texte libre n'apparaît. La capture 08 montre des badges d'agents (`AGT-…`), qui sont des pseudonymes.
-- `_scripts/` contient les outils réutilisables : vérifications, captures, lancement de React.
